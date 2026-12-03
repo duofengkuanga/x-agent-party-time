@@ -14,3 +14,9 @@ export function runnerService(): RunnerService {
     executions.hasActiveExecutions,
   );
 }
+
+export function onlineRunnerCount(ownerUserId: string): number {
+  return runnerService()
+    .listRunners(ownerUserId)
+    .filter(({ online }) => online).length;
+}

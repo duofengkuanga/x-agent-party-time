@@ -32,8 +32,9 @@ export type MainStage = (typeof STATUS_COLUMNS)[number]['status'];
 
 export type Drawer =
   | { mode: 'create' }
-  | { mode: 'view' | 'edit'; bugId: string }
-  | { mode: 'batch'; batchId: string };
+  | { mode: 'edit'; bugId: string }
+  | { mode: 'view'; bugId: string; interactionId?: string }
+  | { mode: 'batch'; batchId: string; interactionId?: string };
 
 export type WorkspaceActionResult =
   | BugActionResult
@@ -157,6 +158,12 @@ export function validationLabel(status: 'PASSED' | 'FAILED' | 'SKIPPED'): string
     FAILED: '失败',
     SKIPPED: '跳过',
   }[status];
+}
+
+export function bugScopeLabel(bug: BugView, unified: boolean): string {
+  if (unified) return '整单统一处理';
+  if (!bug.assignment) return '待分配';
+  return `${engineeringTypeLabel(bug.assignment.engineeringType)} · ${bug.assignment.engineeringName}`;
 }
 
 export function stopCardAction(action: () => void) {

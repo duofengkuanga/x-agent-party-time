@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type {
   BugFormDraft,
   BugOwnershipDraft,
@@ -8,7 +8,7 @@ import type {
 } from './bugFormDraft';
 import type { SubmissionWorkspaceSnapshot } from '@/contracts/submissions/workspace';
 import type { Drawer } from './boardModel';
-import { drawerTitle, bugLabel } from './boardModel';
+import { drawerTitle, bugLabel, bugScopeLabel } from './boardModel';
 
 import { UpdateBatchDetails } from './updateDetails';
 import { BugDetail } from './bugDetail';
@@ -53,6 +53,19 @@ export function BugDrawer({
   onDraftChange: (draft: BugFormDraft) => void;
 }) {
   const [formSaving, setFormSaving] = useState(false);
+  const interactionId =
+    drawer.mode === 'view' || drawer.mode === 'batch'
+      ? drawer.interactionId
+      : undefined;
+  useEffect(() => {
+    if (!interactionId) return;
+    const record = document.getElementById(`interaction-${interactionId}`);
+    record
+      ?.querySelector<HTMLElement>(
+        'input:not(:disabled), textarea:not(:disabled), button:not(:disabled)',
+      )
+      ?.focus();
+  }, [interactionId]);
   const bug =
     drawer.mode === 'create' || drawer.mode === 'batch'
       ? null
@@ -80,12 +93,17 @@ export function BugDrawer({
             : drawerTitle(drawer.mode, bug)
         }
         aria-modal="true"
-        className={`collab-dialog collab-bug-drawer${drawer.mode === 'view' ? (summaryOnly ? ' collab-bug-drawer--tester' : ' collab-bug-drawer--developer') : drawer.mode === 'batch' ? ' collab-bug-drawer--developer' : ' collab-bug-drawer--form'}`}
+        className={`collab-dialog collab-bug-drawer${drawer.mode === 'view' ? (summaryOnly ? ' collab-bug-drawer--tester' : ' collab-bug-drawer--developer collab-bug-drawer--split') : drawer.mode === 'batch' ? ' collab-bug-drawer--developer' : ' collab-bug-drawer--form'}`}
         role="dialog"
       >
         <header className={viewing ? 'collab-bug-drawer__chrome' : undefined}>
           {drawer.mode === 'view' && bug ? (
             <div className="collab-bug-drawer__heading">
+              {!summaryOnly ? (
+                <small>
+                  {bugLabel(bug)} · {bug.presentation.stageLabel}
+                </small>
+              ) : null}
               <h2>
                 {summaryOnly
                   ? '缺陷详情'
@@ -97,10 +115,11 @@ export function BugDrawer({
                   {!pair?.ready && bug.assignment ? (
                     <>
                       <span>
-                        {bug.assignment.engineeringType === 'FRONTEND'
-                          ? '前端'
-                          : '后端'}{' '}
-                        · {bug.assignment.engineeringName}
+                        {bugScopeLabel(
+                          bug,
+                          snapshot.submission.submission.mode ===
+                            'PERSON_AGENT',
+                        )}
                       </span>
                       <span>
                         负责人：{bug.assignment.responsibleUser.displayName}
@@ -156,6 +175,7 @@ export function BugDrawer({
         {drawer.mode === 'batch' ? (
           <UpdateBatchDetails
             batch={batch!}
+            interactionId={interactionId}
             onChanged={onChanged}
             onOpen={onOpen}
           />
@@ -175,6 +195,7 @@ export function BugDrawer({
           <BugDetail
             key={bug!.id}
             bug={bug!}
+            interactionId={interactionId}
             onOpen={onOpen}
             onChanged={onChanged}
             onOpenBatch={onOpenBatch}

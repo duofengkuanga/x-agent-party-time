@@ -1,4 +1,7 @@
 .collab-account-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   position: relative;
 }
 
@@ -52,17 +55,16 @@
   padding: 3px 2px;
 }
 
-.collab-account-menu__notifications > header span,
-.collab-account-menu__navigation > span {
+.collab-account-menu__notifications > header span {
   color: var(--faint);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: 0.13em;
 }
 
 .collab-account-menu__notifications > header small {
   color: var(--accent-dark);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -81,7 +83,7 @@
 
 .collab-account-menu__invitation-list article > span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .collab-account-menu__invitation-list article > strong {
@@ -93,12 +95,12 @@
 
 .collab-account-menu__invitation-list article > small {
   color: var(--faint);
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .collab-account-menu__invitation-list article > p {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.6;
   margin: 3px 0 5px;
 }
@@ -113,7 +115,7 @@
   background: transparent;
   border: 1px solid var(--line);
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   min-height: 30px;
   padding: 0 10px;
@@ -136,46 +138,134 @@
   color: var(--paper);
 }
 
-.collab-account-menu__navigation {
-  display: grid;
-  padding: 7px 0 2px;
+.collab-account-menu__panel--account {
+  width: max-content;
+  min-width: 136px;
 }
 
-.collab-account-menu__navigation > span {
-  padding: 7px 9px 5px;
-}
-
-.collab-account-menu__navigation a,
 .collab-account-menu__panel > form button {
-  align-items: center;
   background: transparent;
-  border: 0;
-  color: var(--ink);
-  display: flex;
-  font-size: 10px;
-  min-height: 36px;
-  padding: 0 9px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  min-height: 34px;
+  padding: 0 12px;
   text-align: left;
-  text-decoration: none;
   width: 100%;
 }
 
-.collab-account-menu__navigation a:hover,
-.collab-account-menu__panel > form button:hover {
+.workbench-nav,
+.workbench-nav a {
+  display: flex;
+  align-items: center;
+}
+
+.workbench-nav {
+  gap: 3px;
+  margin-right: 8px;
+  padding-right: 14px;
+  border-right: 1px solid var(--line);
+}
+
+.workbench-nav a,
+.invitation-trigger {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  min-height: 36px;
+  padding: 0 11px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.workbench-nav a {
+  gap: 6px;
+  border-bottom: 2px solid transparent;
+}
+
+.workbench-nav a[aria-current='page'] {
+  border-color: var(--accent);
   background: var(--paper-deep);
 }
 
-.collab-account-menu__panel > form {
-  border-top: 1px solid var(--line);
-  display: block;
-  margin-top: 5px;
-  padding-top: 5px;
+.workbench-nav a:hover {
+  background: var(--accent);
+  color: white;
 }
 
-@media (max-width: 620px) {
+.workbench-nav small {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.workbench-nav small[data-online='true'] {
+  color: var(--success);
+}
+
+.workbench-nav a:hover small {
+  color: inherit;
+}
+
+.workbench-nav a:focus-visible,
+.collab-account-menu button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.invitation-trigger {
+  background: transparent;
+  border: 1px solid var(--line);
+}
+
+.invitation-trigger[aria-expanded='true'] {
+  background: var(--paper-deep);
+  border-color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .collab-topbar .brand-note {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .collab-topbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+    height: auto;
+    padding: 6px 12px;
+  }
+
+  .collab-topbar__actions {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .workbench-nav {
+    gap: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  .workbench-nav a {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+
+  .collab-account-menu {
+    margin-inline-start: auto;
+  }
+
   .collab-account-menu__panel {
-    position: fixed;
-    right: 12px;
-    top: 56px;
+    right: 0;
+    width: min(370px, calc(100vw - 24px));
+  }
+
+  .collab-account-menu__panel--account {
+    width: max-content;
   }
 }

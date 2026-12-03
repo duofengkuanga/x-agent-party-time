@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { randomUUID } from 'node:crypto';
-import { LinkedReviewCard } from './bugCard';
+import { LinkedReviewCard, UpdateBatchCard } from './bugCard';
 import { linkedReviewPairFor } from './testerDetailModel';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createSubmissionWorkflow } from '@/server/runtime/createSubmissionWorkflow';
@@ -31,7 +31,11 @@ test.each(['tester', 'developer'] as const)(
       f.database,
     ).workspace.getWorkspace(f.users[role].id, f.submission.id);
     const board = renderToStaticMarkup(
-      <BugBoard snapshot={snapshot} onChanged={() => {}} syncLabel="已同步" />,
+      <BugBoard
+        snapshot={snapshot}
+        onChanged={() => {}}
+        renderOverview={(button) => button}
+      />,
     );
     const cards = board.match(
       /<article class="collab-bug-card[^]*?<\/article>/g,
@@ -45,6 +49,51 @@ test.each(['tester', 'developer'] as const)(
     expect(board).not.toContain('collab-bug-drawer');
   },
 );
+
+test('整单模式的缺陷与更新卡片不把执行锚点标为唯一工程', async () => {
+  const f = await setup();
+  createAndRequestBug(f, f.items[1]!.id, '跨工程修复');
+  await completeNextRepair(f, 'scope-label', ['a'.repeat(40)]);
+  const batch = f.updates.freezeNow(f.users.developer.id, f.items[1]!.id, {
+    mutationId: randomUUID(),
+  });
+  const snapshot = createSubmissionWorkflow(f.database).workspace.getWorkspace(
+    f.users.developer.id,
+    f.submission.id,
+  );
+  const board = renderToStaticMarkup(
+    <BugBoard
+      snapshot={{
+        ...snapshot,
+        submission: {
+          ...snapshot.submission,
+          submission: {
+            ...snapshot.submission.submission,
+            mode: 'PERSON_AGENT',
+          },
+        },
+      }}
+      onChanged={() => {}}
+      renderOverview={(button) => button}
+    />,
+  );
+  expect(board).toContain('跨工程修复，整单统一处理，');
+  const names = snapshot.submission.items
+    .map(({ engineering }) => engineering.name)
+    .join(' / ');
+  const batchCard = renderToStaticMarkup(
+    <UpdateBatchCard
+      batch={{
+        ...snapshot.updateBatches.find(({ id }) => id === batch.batchId)!,
+        engineeringName: names,
+      }}
+      onOpen={() => {}}
+    />,
+  );
+  expect(batchCard).toContain(
+    `<small class="collab-bug-card__type">${names}</small>`,
+  );
+});
 
 test('冻结等待启动不重复倒计时，启动失败向测试者显示负责人的下一步', async () => {
   const f = await setup();
@@ -129,7 +178,11 @@ test('同工程下一批待更新倒计时只显示在待更新缺陷卡片上',
     'REPAIRING',
   );
   const board = renderToStaticMarkup(
-    <BugBoard snapshot={snapshot} onChanged={() => {}} syncLabel="已同步" />,
+    <BugBoard
+      snapshot={snapshot}
+      onChanged={() => {}}
+      renderOverview={(button) => button}
+    />,
   );
   const cards = board.match(
     /<article class="collab-bug-card[^]*?<\/article>/g,
@@ -179,7 +232,7 @@ test('测试详情全流程区分等待修复、等待更新、更新中、可�
     <BugBoard
       snapshot={read().snapshot}
       onChanged={() => {}}
-      syncLabel="已同步"
+      renderOverview={(button) => button}
     />,
   );
   expect(board).toContain('内容丢失');

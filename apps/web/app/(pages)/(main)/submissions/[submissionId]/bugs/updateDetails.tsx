@@ -316,10 +316,12 @@ export function ExternalUpdateReport({
 
 export function UpdateBatchDetails({
   batch,
+  interactionId,
   onChanged,
   onOpen,
 }: {
   batch: UpdateBatchView;
+  interactionId?: string;
   onChanged: (revision: number, message: string) => void;
   onOpen: (bugId: string) => void;
 }) {
@@ -370,6 +372,13 @@ export function UpdateBatchDetails({
       <section aria-label="批次更新记录">
         <ExecutionRoundTabs
           label="批次更新轮次"
+          initialRoundId={
+            interactionId
+              ? attempts.find(({ interactions }) =>
+                  interactions.some(({ id }) => id === interactionId),
+                )?.id
+              : undefined
+          }
           rounds={[...attempts].reverse().map((node) => ({
             id: node.id,
             label: `第 ${node.attempt} 轮更新`,

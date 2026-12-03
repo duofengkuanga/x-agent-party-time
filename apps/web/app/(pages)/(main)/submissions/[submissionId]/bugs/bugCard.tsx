@@ -6,10 +6,12 @@ import {
   type DragEvent as ReactDragEvent,
   type ReactNode,
 } from 'react';
-import type { SubmissionVisualPresentation as SubmissionVisualPresentation } from '@/contracts/shared';
+import type { SubmissionVisualPresentation } from '@/contracts/shared';
 import type { UpdateBatchView } from '@/contracts/submissions/update';
 import type { BugView } from '../../../../../../contracts/submissions/bug';
 import {
+  bugLabel,
+  bugScopeLabel,
   engineeringTypeLabel,
   stopCardAction,
   formatCountdown,
@@ -27,10 +29,12 @@ export function BugCard({
   onDragStart,
   onArchive,
   onOpen,
+  onRespond,
   onReopen,
   onRequestRework,
   onVerifyPass,
   pending,
+  unified,
   visual,
 }: {
   blockedReason?: string | null;
@@ -43,10 +47,12 @@ export function BugCard({
   onDragStart: (event: ReactDragEvent<HTMLElement>) => void;
   onArchive: () => void;
   onOpen: () => void;
+  onRespond?: () => void;
   onReopen: () => void;
   onRequestRework: () => void;
   onVerifyPass: () => void;
   pending: boolean;
+  unified: boolean;
   visual: SubmissionVisualPresentation;
 }) {
   return (
@@ -60,40 +66,48 @@ export function BugCard({
       onDragStart={onDragStart}
     >
       <button
-        aria-label={`${bug.report.description.slice(0, 120)}，${engineeringTypeLabel(bug.assignment?.engineeringType)}，${visual.label}`}
+        aria-label={`${bug.report.description.slice(0, 120)}，${unified ? bugScopeLabel(bug, unified) : engineeringTypeLabel(bug.assignment?.engineeringType)}，${visual.label}`}
         className="collab-bug-card__open"
         onClick={onOpen}
         type="button"
       />
-      <span aria-hidden="true" className="collab-bug-card__state">
-        {visual.symbol}
-      </span>
+      <CardStatus
+        label={bugLabel(bug)}
+        status={visual.label}
+        symbol={visual.symbol}
+      />
       <h3>{bug.report.description}</h3>
       {blockedReason ? (
         <p className="collab-bug-card__blocked">{blockedReason}</p>
       ) : null}
       <footer className="collab-bug-card__footer">
         <small className="collab-bug-card__type">
-          {engineeringTypeLabel(bug.assignment?.engineeringType)}
+          {bugScopeLabel(bug, unified)}
         </small>
         <div className="collab-bug-card__footer-end">
-          {visual.state !== 'IDLE' ? (
-            <strong className="collab-bug-card__attention">
-              {visual.label}
-              {eligibleAt ? (
-                <span className="collab-bug-card__countdown">
-                  <UpdateCountdown eligibleAt={eligibleAt} />
-                </span>
-              ) : null}
-            </strong>
+          {eligibleAt ? (
+            <span className="collab-bug-card__countdown">
+              <UpdateCountdown eligibleAt={eligibleAt} />
+            </span>
           ) : null}
-          {bug.availableActions.some((action) =>
+          {onRespond ||
+          bug.availableActions.some((action) =>
             ['DELETE', 'VERIFY_PASS', 'VERIFY_FAIL', 'REOPEN'].includes(action),
           ) ? (
             <div
               aria-busy={pending}
               className={`collab-bug-card__actions${bug.availableActions.includes('VERIFY_PASS') ? ' collab-bug-card__verification' : ''}`}
             >
+              {onRespond ? (
+                <button
+                  disabled={pending}
+                  onClick={onRespond}
+                  type="button"
+                  className="collab-bug-card__respond"
+                >
+                  {visual.state === 'NEEDS_APPROVAL' ? '处理审批' : '回答问题'}
+                </button>
+              ) : null}
               {deleteControl}
               {bug.availableActions.includes('VERIFY_PASS') ? (
                 <PassConfirmButton
@@ -168,14 +182,19 @@ export function LinkedReviewCard({
         onClick={onOpen}
         type="button"
       />
-      <span aria-hidden="true" className="collab-bug-card__state">
-        ·
-      </span>
+      <CardStatus
+        label="联合验收"
+        status={waiting ? '待验证' : '已完成'}
+        symbol="·"
+      />
       <h3>{frontend.report.description}</h3>
       <div className="collab-linked-review-card__sides">
         {[frontend, backend].map((bug) => (
           <div key={bug.id}>
-            <span>{engineeringTypeLabel(bug.assignment?.engineeringType)}</span>
+            <span>
+              {engineeringTypeLabel(bug.assignment?.engineeringType)}
+              {bug.assignment ? ` · ${bug.assignment.engineeringName}` : ''}
+            </span>
             <span>{bug.presentation.stageLabel}</span>
           </div>
         ))}
@@ -226,13 +245,18 @@ export function UpdateBatchCard({
   batch,
   engineeringType,
   onOpen,
+  onRespond,
 }: {
   batch: UpdateBatchView;
   engineeringType?: NonNullable<BugView['assignment']>['engineeringType'];
   onOpen: () => void;
+  onRespond?: () => void;
 }) {
   const visual = batch.presentation.visual;
   const primaryEntry = batch.entries[0]!;
+  const scope = engineeringType
+    ? `${engineeringTypeLabel(engineeringType)} · ${batch.engineeringName}`
+    : batch.engineeringName;
   return (
     <article
       className="collab-bug-card collab-update-batch-card"
@@ -240,14 +264,16 @@ export function UpdateBatchCard({
       data-visual-state={visual.state}
     >
       <button
-        aria-label={`${primaryEntry.bugTitle}，${engineeringTypeLabel(engineeringType)}，${visual.label}`}
+        aria-label={`${primaryEntry.bugTitle}，${scope}，${visual.label}`}
         className="collab-bug-card__open"
         onClick={onOpen}
         type="button"
       />
-      <span aria-hidden="true" className="collab-bug-card__state">
-        {visual.symbol}
-      </span>
+      <CardStatus
+        label="统一更新批次"
+        status={visual.label}
+        symbol={visual.symbol}
+      />
       <h3>{primaryEntry.bugTitle}</h3>
       {batch.entries.length > 1 ? (
         <small className="collab-update-batch-card__more">
@@ -255,13 +281,41 @@ export function UpdateBatchCard({
         </small>
       ) : null}
       <footer className="collab-bug-card__footer">
-        <small className="collab-bug-card__type">
-          {engineeringTypeLabel(engineeringType)}
-        </small>
+        <small className="collab-bug-card__type">{scope}</small>
         <div className="collab-bug-card__footer-end">
-          <strong className="collab-bug-card__attention">{visual.label}</strong>
+          {onRespond ? (
+            <div className="collab-bug-card__actions">
+              <button
+                onClick={onRespond}
+                type="button"
+                className="collab-bug-card__respond"
+              >
+                {visual.state === 'NEEDS_APPROVAL' ? '处理审批' : '回答问题'}
+              </button>
+            </div>
+          ) : null}
         </div>
       </footer>
     </article>
+  );
+}
+
+function CardStatus({
+  label,
+  status,
+  symbol,
+}: {
+  label: string;
+  status: string;
+  symbol: string;
+}) {
+  return (
+    <div className="collab-bug-card__status">
+      <span>{label}</span>
+      <strong className="collab-bug-card__attention">
+        <span aria-hidden="true">{symbol} </span>
+        {status}
+      </strong>
+    </div>
   );
 }

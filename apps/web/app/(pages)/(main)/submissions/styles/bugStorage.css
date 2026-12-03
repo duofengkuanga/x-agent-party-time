@@ -1,66 +1,58 @@
 /* Lifecycle storage drop targets. */
 .collab-shell .collab-storage-button--icon {
-  align-self: center;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  display: grid;
-  flex: 0 0 34px;
-  font-size: 16px;
-  height: 34px;
-  line-height: 1;
-  min-width: 34px;
-  outline: 0 !important;
-  padding: 0;
-  place-items: center;
-  position: relative;
-  width: 34px;
-}
-
-.collab-storage-button--icon > sup {
   align-items: center;
-  background: var(--paper) !important;
-  border: 0;
-  color: var(--ink) !important;
-  display: flex;
-  font-size: 8px;
-  font-weight: 900;
-  height: 16px;
-  justify-content: center;
-  min-width: 16px;
-  padding: 0 3px;
-  position: absolute;
-  right: -6px;
-  top: -6px;
-}
-
-.collab-shell .collab-storage-button--icon:hover > sup,
-.collab-shell .collab-storage-button--icon:focus-visible > sup,
-.collab-shell .collab-storage-button--icon[data-drop-eligible='true'] > sup,
-.collab-shell .collab-storage-button--icon[data-drop-target='true'] > sup {
-  background: var(--paper) !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  color: var(--ink) !important;
-  filter: none !important;
-  transform: none !important;
+  background: transparent;
+  border: 1px solid var(--strong-line);
+  color: var(--ink);
+  display: inline-flex;
+  gap: 5px;
+  font-size: 12px;
+  min-height: 34px;
+  padding: 0 8px;
+  white-space: nowrap;
 }
 
 .collab-storage-button__glyph {
-  font-family: system-ui, sans-serif;
-  font-size: 17px;
-  line-height: 1;
-  transform-origin: center;
-  transition: transform 120ms ease;
+  font:
+    14px/1 system-ui,
+    sans-serif;
+}
+
+.collab-storage-button--icon sup {
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.collab-storage-button--icon:hover sup {
+  color: inherit;
 }
 
 .collab-storage-button__drop-label {
   display: none;
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  white-space: nowrap;
+  font-weight: 800;
+}
+
+.collab-storage-button--icon:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.collab-storage-button--icon[data-drop-eligible='true'] {
+  background: var(--paper-deep);
+  border-style: dashed;
+}
+
+.collab-storage-button--icon[data-drop-eligible='true']
+  .collab-storage-button__drop-label {
+  display: inline;
+}
+
+.collab-storage-button--icon[data-drop-target='true'] {
+  background: var(--accent);
+  border-style: solid;
+  color: white;
 }
 
 .collab-bug-drag-preview {
@@ -77,63 +69,6 @@
   text-shadow: 0 1px 0 color-mix(in srgb, var(--paper), transparent 12%);
   top: -100px;
   width: 32px;
-}
-
-.collab-shell .collab-storage-button--icon:hover,
-.collab-shell .collab-storage-button--icon:focus-visible {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  outline: 0 !important;
-  transform: none;
-}
-
-.collab-shell .collab-storage-button--icon:hover .collab-storage-button__glyph,
-.collab-shell
-  .collab-storage-button--icon:focus-visible
-  .collab-storage-button__glyph {
-  filter: drop-shadow(0 1px 0 var(--accent));
-  transform: translateY(-1px) scale(1.06);
-}
-
-.collab-storage-button[data-drop-target='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-  transform: translateY(-2px);
-}
-
-.collab-shell .collab-storage-button--icon[data-drop-eligible='true'] {
-  background: color-mix(in srgb, var(--accent), transparent 90%) !important;
-  border: 0 !important;
-  color: var(--ink) !important;
-  display: flex;
-  flex: 0 0 auto;
-  gap: 7px;
-  min-width: 128px;
-  padding: 0 10px;
-  width: auto;
-}
-
-.collab-storage-button--icon[data-drop-eligible='true']
-  .collab-storage-button__drop-label {
-  display: inline;
-}
-
-.collab-shell .collab-storage-button--icon[data-drop-target='true'] {
-  background: var(--accent) !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  color: #fff !important;
-  outline: 0 !important;
-  transform: none;
-}
-
-.collab-shell
-  .collab-storage-button--icon[data-drop-target='true']
-  .collab-storage-button__glyph {
-  filter: drop-shadow(0 1px 0 var(--accent));
-  transform: translateY(-2px) scale(1.1);
 }
 
 .collab-stored-bug-list {

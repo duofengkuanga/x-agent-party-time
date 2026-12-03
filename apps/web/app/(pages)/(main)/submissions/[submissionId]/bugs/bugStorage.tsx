@@ -83,10 +83,11 @@ export function BugStorageButton({
       <span aria-hidden="true" className="collab-storage-button__glyph">
         {info.glyph}
       </span>
+      {!eligible && <span>{info.state}</span>}
       <span aria-hidden="true" className="collab-storage-button__drop-label">
         {active ? `🖐 松开即可${info.verb}` : `拖到这里${info.verb}`}
       </span>
-      {count ? <sup aria-hidden="true">{count}</sup> : null}
+      <sup aria-hidden="true">{count}</sup>
     </button>
   );
 }

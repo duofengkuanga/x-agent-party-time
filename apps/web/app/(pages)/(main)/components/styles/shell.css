@@ -22,13 +22,13 @@
 }
 
 .account-badge__copy strong {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
 }
 
 .account-badge__copy small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   line-height: 1.2;
   text-transform: uppercase;
 }
@@ -265,7 +265,7 @@
   color: var(--muted);
   display: flex;
   flex: 0 0 auto;
-  font-size: 9px;
+  font-size: 11px;
   gap: 8px;
   padding: 10px 16px;
 }
@@ -316,7 +316,7 @@
 
 .collab-submission-card__select > small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .collab-submission-card__details {
@@ -325,7 +325,7 @@
   border: 0;
   border-left: 1px solid var(--line);
   color: var(--muted);
-  font-size: 8px;
+  font-size: 11px;
   padding: 0 10px;
 }
 
@@ -337,13 +337,13 @@
 
 .collab-submission-list__meta b {
   color: var(--accent);
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 0.1em;
 }
 
 .collab-submission-list__meta time {
-  color: var(--faint);
-  font-size: 8px;
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .collab-rail__create {
@@ -353,7 +353,7 @@
 
 .collab-rail__empty {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.65;
   margin: 0;
   padding: 16px;

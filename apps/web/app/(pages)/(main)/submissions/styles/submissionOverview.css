@@ -7,7 +7,7 @@
   background: color-mix(in srgb, var(--success), transparent 88%);
   border: 1px solid var(--success);
   display: flex;
-  font-size: 10px;
+  font-size: 11px;
   justify-content: space-between;
   margin-bottom: 14px;
   padding: 10px 12px;
@@ -22,11 +22,6 @@
   background: transparent;
   border: 0;
   font-size: 18px;
-}
-
-.collab-submission-header {
-  border-bottom: 1px solid var(--strong-line);
-  display: grid;
 }
 
 .collab-submission-facts {
@@ -106,21 +101,15 @@
 
 .collab-submission-config-note {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.7;
   margin: 10px 0 0;
 }
 
-.collab-submission-header > .collab-form {
+.collab-submission-drawer .collab-form {
   border-top: 1px solid var(--line);
   margin-top: 20px;
   padding-top: 16px;
-}
-
-.collab-submission-header > .collab-form > button {
-  justify-self: end;
-  font-size: 11px;
-  min-height: 32px;
 }
 
 .collab-submission-deployment {
@@ -130,11 +119,11 @@
 
 .collab-submission-deployment small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .collab-submission-deployment code {
-  font-size: 10px;
+  font-size: 11px;
   overflow-wrap: anywhere;
 }
 
@@ -160,7 +149,7 @@
 .collab-submission-projects th {
   background: color-mix(in srgb, var(--panel), var(--paper-deep) 48%);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 900;
 }
 
@@ -169,7 +158,7 @@
 }
 
 .collab-submission-projects code {
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .collab-table-input {
@@ -238,7 +227,7 @@
   .collab-submission-projects td::before {
     color: var(--muted);
     content: attr(data-label);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 900;
   }
 }
@@ -312,4 +301,215 @@
 .collab-dialog button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.collab-workspace-overview {
+  border-bottom: 1px solid var(--strong-line);
+  flex: 0 0 auto;
+  margin-bottom: 12px;
+  padding: 0 0 15px;
+  min-width: 0;
+}
+
+.collab-workspace-overview__context,
+.collab-workspace-overview__meta,
+.collab-workspace-overview__actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.collab-workspace-overview__context,
+.collab-workspace-overview__meta {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.collab-workspace-overview__context > :first-child {
+  color: var(--ink);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.collab-workspace-sync {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.collab-workspace-sync::before {
+  background: var(--success);
+  border-radius: 50%;
+  content: '';
+  height: 7px;
+  width: 7px;
+}
+
+.collab-workspace-sync:not([data-sync='connected'])::before {
+  background: var(--warning);
+}
+
+.collab-workspace-overview__main {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.collab-workspace-overview__main > div:first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.collab-workspace-overview h1 {
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(22px, 2.1vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+}
+
+.collab-workspace-overview__branches {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collab-workspace-overview button,
+.collab-submission-drawer__footer > button {
+  background: transparent;
+  border: 1px solid var(--strong-line);
+  color: var(--ink);
+  font-size: 12px;
+  min-height: 36px;
+  padding: 6px 12px;
+}
+
+.collab-workspace-overview__context button {
+  font-size: 11px;
+  min-height: 26px;
+  padding: 2px 8px;
+}
+
+.collab-workspace-overview__actions > button:nth-child(2) {
+  box-shadow: 2px 2px 0 var(--strong-line);
+  font-weight: 800;
+}
+
+.collab-workspace-overview button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+dialog.collab-submission-drawer {
+  border-width: 0 0 0 1px;
+  height: 100dvh;
+  inset: 0 0 0 auto;
+  margin: 0;
+  max-height: 100dvh;
+  max-width: 100%;
+  padding: 0;
+  position: fixed;
+  width: min(720px, 100%);
+}
+
+dialog.collab-submission-drawer:not([open]) {
+  display: none;
+}
+
+.collab-submission-drawer::backdrop {
+  background: rgb(24 23 19 / 32%);
+}
+
+.collab-submission-drawer #submission-details-title {
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.collab-submission-drawer > header p {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.3;
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.collab-submission-drawer > .collab-dialog__body {
+  max-height: none;
+}
+
+.collab-submission-drawer .collab-submission-facts {
+  gap: 0 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+}
+
+.collab-submission-drawer .collab-submission-facts div:first-child {
+  border-top: 0;
+}
+
+.collab-submission-drawer__footer {
+  align-items: center;
+  border-top: 1px solid var(--strong-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+  padding: 12px 20px;
+}
+
+.collab-submission-drawer__footer:empty {
+  display: none;
+}
+
+.collab-submission-drawer__footer > button {
+  font-weight: 800;
+  margin-inline-start: auto;
+}
+
+.collab-submission-drawer__close {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.collab-submission-drawer__close small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.collab-draft-conflicts {
+  border-left: 3px solid var(--warning);
+  margin-bottom: 16px;
+  padding: 0 12px;
+}
+
+.collab-draft-conflicts h3 {
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+
+.collab-draft-conflicts > div {
+  font-size: 12px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.collab-draft-conflicts p {
+  margin: 3px 0;
+  white-space: pre-wrap;
+}
+
+.collab-draft-conflicts button {
+  margin: 5px 6px 0 0;
 }

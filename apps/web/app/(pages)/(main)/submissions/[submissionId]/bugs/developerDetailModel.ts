@@ -4,6 +4,20 @@ import type {
   SubmissionWorkspaceSnapshot,
 } from '@/contracts/submissions/workspace';
 import type { UpdateBatchView } from '@/contracts/submissions/update';
+import type { BugRepairView } from '@/contracts/submissions/repair';
+
+export function actionableInteraction(
+  timeline: BugRepairView['timeline'] | UpdateBatchView['timeline'] | undefined,
+) {
+  for (const node of timeline ?? []) {
+    if (!('interactions' in node) || node.executionState !== 'WAITING_FOR_INTERACTION')
+      continue;
+    const interaction = node.interactions.find(
+      (entry) => entry.state === 'PENDING' && entry.canResolve && entry.request,
+    );
+    if (interaction) return interaction;
+  }
+}
 
 export type RepairRound = Extract<BugProgressTimelineNode, { kind: 'REPAIR_ATTEMPT' }>;
 export type UpdateRound = Extract<

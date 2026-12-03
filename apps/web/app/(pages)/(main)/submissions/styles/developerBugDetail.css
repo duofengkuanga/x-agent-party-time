@@ -282,22 +282,16 @@
   font-size: 11px;
 }
 
-.collab-developer-source > summary {
-  cursor: pointer;
-  font-size: 12px;
-  padding: 16px 0;
-}
-
-.collab-developer-source .collab-bug-detail-context {
-  background: transparent;
-  border: 0;
-  padding: 0 0 16px;
-}
-
-.collab-developer-source .collab-bug-detail-fact {
+.collab-bug-drawer__heading > small {
   display: block;
-  overflow: visible;
-  white-space: pre-wrap;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.collab-bug-detail-context dt {
+  font-size: 11px;
 }
 
 .collab-developer-next,

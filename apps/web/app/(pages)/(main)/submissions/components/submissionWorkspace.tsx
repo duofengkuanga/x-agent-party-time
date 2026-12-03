@@ -35,7 +35,9 @@ import {
   loadSubmissionCreationCatalogAction,
   updateSubmissionAction,
 } from '../../../../actions/submissions/submissions';
-import { EnvironmentStatus } from './environmentStatus';
+import { EnvironmentNotices } from './environmentStatus';
+import { SubmissionDetails } from './submissionDetails';
+import { SubmissionOverview } from './submissionOverview';
 import { SubmissionComposer } from './submissionComposer';
 import type { SubmissionDraft } from './submissionDraft';
 import { workspaceReducer, parseInvalidation } from './workspaceState';
@@ -91,7 +93,6 @@ export function SubmissionWorkspace({
   );
   const [creationCatalog, setCreationCatalog] =
     useState<SubmissionCreationCatalog | null>(null);
-  const [showDetails, setShowDetails] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const { sidebarWidth, sidebarResizing, resizerHandlers } =
     useSidebarWidth(initialSidebarWidth);
@@ -104,8 +105,13 @@ export function SubmissionWorkspace({
     submissionId: string;
     promise: Promise<void>;
   } | null>(null);
+  const eventsRef = useRef<EventSource | null>(null);
   const requestedRevision = useRef(initialSnapshot?.revision ?? 0);
   const selectedId = snapshot?.submission.submission.id ?? null;
+
+  const showDetails = Boolean(
+    selectedId && search.get('details') === selectedId,
+  );
 
   const refreshSnapshot = useCallback(
     async (minimumRevision = 0) => {
@@ -142,7 +148,13 @@ export function SubmissionWorkspace({
             dispatch({ type: 'REPLACE_SNAPSHOT', snapshot: next });
           } while (next.revision < requestedRevision.current);
           setError(null);
-          dispatch({ type: 'SET_SYNC_STATE', syncState: 'connected' });
+          dispatch({
+            type: 'SET_SYNC_STATE',
+            syncState:
+              eventsRef.current?.readyState === EventSource.OPEN
+                ? 'connected'
+                : 'reconnecting',
+          });
         } catch (requestError) {
           if (snapshotRef.current?.submission.submission.id !== selectedId)
             return;
@@ -175,7 +187,6 @@ export function SubmissionWorkspace({
 
   useEffect(() => {
     if (!receivedSnapshot || snapshot) return;
-    setShowDetails(false);
     const next = submissions.find(
       ({ submission }) => submission.status === 'ACTIVE',
     );
@@ -200,6 +211,7 @@ export function SubmissionWorkspace({
     const events = new EventSource(
       `/api/submissions/events?submissionId=${encodeURIComponent(selectedId)}`,
     );
+    eventsRef.current = events;
     events.onopen = () =>
       dispatch({ type: 'SET_SYNC_STATE', syncState: 'connected' });
     events.onerror = () =>
@@ -214,14 +226,25 @@ export function SubmissionWorkspace({
       )
         void refreshSnapshot(invalidation.revision);
     };
-    return () => events.close();
+    return () => {
+      events.close();
+      eventsRef.current = null;
+    };
   }, [refreshSnapshot, selectedId]);
 
-  function selectSubmission(submissionId: string) {
-    if (submissionId === selectedId) return;
-    router.push(
-      `/submissions/${submissionId}${includeClosed ? '?includeClosed=1' : ''}`,
-    );
+  function openDetails(submissionId: string) {
+    const query = new URLSearchParams(search.toString());
+    query.set('details', submissionId);
+    if (includeClosed) query.set('includeClosed', '1');
+    const url = `/submissions/${encodeURIComponent(submissionId)}?${query}`;
+    if (submissionId === selectedId) window.history.replaceState(null, '', url);
+    else router.push(url);
+  }
+
+  function closeDetails() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('details');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
   }
 
   function changeClosedFilter(value: boolean) {
@@ -279,22 +302,120 @@ export function SubmissionWorkspace({
     '--collab-rail-expanded-width': `${sidebarWidth}px`,
   };
 
+  const feedback = (
+    <>
+      {error ? (
+        <div className="collab-banner collab-banner--error" role="alert">
+          <span>{error}</span>
+          <button
+            aria-label="关闭错误提示"
+            onClick={() => setError(null)}
+            type="button"
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
+      {notice ? (
+        <div className="collab-banner" role="status">
+          <span>{notice}</span>
+          <button
+            aria-label="关闭操作提示"
+            onClick={() => setNotice(null)}
+            type="button"
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
+    </>
+  );
+
   return (
     <>
       <div
         className="collab-layout"
         data-sidebar-collapsed={sidebarCollapsed ? 'true' : undefined}
-        data-sidebar-mode={showDetails && snapshot ? 'detail' : 'list'}
         data-sidebar-resizing={sidebarResizing ? 'true' : undefined}
         style={layoutStyle}
       >
         <SubmissionRail
           collapsed={sidebarCollapsed}
-          detailOpen={showDetails && Boolean(snapshot)}
           includeClosed={includeClosed}
-          onBackToList={() => setShowDetails(false)}
+          onCreate={openSubmissionComposer}
+          onIncludeClosedChange={changeClosedFilter}
+          onOpenDetails={openDetails}
+          onRefresh={() => void refreshSnapshot()}
+          onToggleCollapsed={() => setSidebarCollapsed((current) => !current)}
+          selectedId={selectedId}
+          submissions={visibleSubmissions}
+          syncState={syncState}
+          updating={pending}
+        />
+
+        <div
+          aria-controls="collab-submission-rail"
+          aria-label="调整提测单侧边栏宽度"
+          aria-orientation="vertical"
+          aria-valuemax={SIDEBAR_MAX_WIDTH}
+          aria-valuemin={SIDEBAR_MIN_WIDTH}
+          aria-valuenow={sidebarWidth}
+          className="collab-rail-resizer"
+          {...resizerHandlers}
+          role="separator"
+          tabIndex={sidebarCollapsed ? -1 : 0}
+        />
+
+        <section className="collab-stage">
+          {!showDetails && feedback}
+          {snapshot ? (
+            <div className="collab-stage__content">
+              <BugBoard
+                key={`${currentUser.id}:${snapshot.submission.submission.id}`}
+                onChanged={(revision, message) => {
+                  setNotice(message);
+                  void refreshSnapshot(revision);
+                }}
+                snapshot={snapshot}
+                renderOverview={(createBugButton) => (
+                  <>
+                    <SubmissionOverview
+                      view={snapshot.submission}
+                      syncState={syncState}
+                      onRefresh={() => void refreshSnapshot()}
+                      onDetails={() =>
+                        openDetails(snapshot.submission.submission.id)
+                      }
+                      createBugButton={createBugButton}
+                    />
+                    {snapshot.submission.submission.status === 'ACTIVE' && (
+                      <EnvironmentNotices
+                        items={snapshot.submission.items}
+                        title={snapshot.submission.submission.title}
+                        revision={snapshot.revision}
+                        onChanged={(revision) => void refreshSnapshot(revision)}
+                      />
+                    )}
+                  </>
+                )}
+              />
+            </div>
+          ) : (
+            <EmptyStage
+              hasClosedSubmissions={submissions.length > 0}
+              onCreate={openSubmissionComposer}
+            />
+          )}
+        </section>
+      </div>
+
+      {snapshot && showDetails && (
+        <SubmissionDetails
+          key={snapshot.submission.submission.id}
+          snapshot={snapshot}
+          feedback={feedback}
+          onDismiss={closeDetails}
           onCloseSubmission={() => {
-            if (!snapshot) return;
             runMutation(
               () =>
                 closeSubmissionAction(snapshot.submission.submission.id, {
@@ -309,14 +430,6 @@ export function SubmissionWorkspace({
               '关闭提测单失败，请稍后重试。',
             );
           }}
-          onCreate={openSubmissionComposer}
-          onIncludeClosedChange={changeClosedFilter}
-          onOpenDetails={(id) => {
-            selectSubmission(id);
-            setShowDetails(true);
-            setSidebarCollapsed(false);
-          }}
-          onRefresh={() => void refreshSnapshot()}
           onResolveCleanupInteraction={(
             interactionId,
             expectedVersion,
@@ -352,24 +465,22 @@ export function SubmissionWorkspace({
               '重试清理失败，请稍后重试。',
             );
           }}
-          onSelect={selectSubmission}
-          onToggleCollapsed={() => setSidebarCollapsed((current) => !current)}
-          selectedId={selectedId}
-          snapshot={snapshot}
-          submissions={visibleSubmissions}
-          syncState={syncState}
-          updateDetails={(title, requirementDescription, targetBranches) => {
-            if (!snapshot) return;
+          updateDetails={(input, onSaved) => {
             runMutation(
-              () =>
-                updateSubmissionAction(snapshot.submission.submission.id, {
-                  mutationId: createClientId(),
-                  expectedVersion: snapshot.submission.submission.version,
-                  title,
-                  requirementDescription,
-                  targetBranches,
-                }),
+              async () => {
+                const result = await updateSubmissionAction(
+                  snapshot.submission.submission.id,
+                  {
+                    ...input,
+                    mutationId: createClientId(),
+                  },
+                );
+                if (!result.ok && result.error.code === 'STALE_STATE')
+                  await refreshSnapshot();
+                return result;
+              },
               async (result) => {
+                onSaved();
                 dispatch({
                   type: 'UPDATE_SUBMISSION',
                   submission: result,
@@ -383,86 +494,7 @@ export function SubmissionWorkspace({
           }}
           updating={pending}
         />
-
-        <div
-          aria-controls="collab-submission-rail"
-          aria-label="调整提测单侧边栏宽度"
-          aria-orientation="vertical"
-          aria-valuemax={SIDEBAR_MAX_WIDTH}
-          aria-valuemin={SIDEBAR_MIN_WIDTH}
-          aria-valuenow={sidebarWidth}
-          className="collab-rail-resizer"
-          {...resizerHandlers}
-          role="separator"
-          tabIndex={sidebarCollapsed ? -1 : 0}
-        />
-
-        <section className="collab-stage">
-          {error ? (
-            <div className="collab-banner collab-banner--error" role="alert">
-              <span>{error}</span>
-              <button onClick={() => setError(null)} type="button">
-                ×
-              </button>
-            </div>
-          ) : null}
-          {notice ? (
-            <div className="collab-banner" role="status">
-              <span>{notice}</span>
-              <button onClick={() => setNotice(null)} type="button">
-                ×
-              </button>
-            </div>
-          ) : null}
-          {snapshot ? (
-            <div className="collab-stage__content">
-              {snapshot.submission.submission.status === 'ACTIVE' &&
-              snapshot.submission.items.some(
-                (item) =>
-                  !item.environmentAccess.owned ||
-                  !item.environmentAccess.deploymentConfirmed,
-              ) ? (
-                <div
-                  className="collab-environment-notices"
-                  aria-label="环境使用提醒"
-                >
-                  {snapshot.submission.items.map((item) => (
-                    <EnvironmentStatus
-                      key={item.id}
-                      item={item}
-                      title={snapshot.submission.submission.title}
-                      revision={snapshot.revision}
-                      onChanged={(revision) => {
-                        void refreshSnapshot(revision);
-                      }}
-                    />
-                  ))}
-                </div>
-              ) : null}
-              <BugBoard
-                key={`${currentUser.id}:${snapshot.submission.submission.id}`}
-                onChanged={(revision, message) => {
-                  setNotice(message);
-                  void refreshSnapshot(revision);
-                }}
-                snapshot={snapshot}
-                syncLabel={
-                  syncState === 'connected'
-                    ? '实时同步已连接'
-                    : syncState === 'syncing'
-                      ? '正在同步最新状态'
-                      : '连接中断，正在重连'
-                }
-              />
-            </div>
-          ) : (
-            <EmptyStage
-              hasClosedSubmissions={submissions.length > 0}
-              onCreate={openSubmissionComposer}
-            />
-          )}
-        </section>
-      </div>
+      )}
 
       {showCreateSubmission && creationCatalog ? (
         <SubmissionComposer

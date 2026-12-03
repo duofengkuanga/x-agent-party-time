@@ -6,8 +6,8 @@
 
 .collab-update-batch-card__more {
   color: var(--faint);
-  font-size: 8px;
-  grid-column: 2;
+  font-size: 11px;
+  grid-column: 1;
   line-height: 1.35;
 }
 

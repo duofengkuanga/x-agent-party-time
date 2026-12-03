@@ -66,7 +66,9 @@ describe('App 页面框架', () => {
     expect(agentPage).not.toContain('Runner 标识');
 
     const shell = await readFile(shellPath, 'utf8');
-    expect(shell).toContain('onClick={closeMenu}');
+    expect(shell).toContain('aria-label="工作区导航"');
+    expect(shell).toContain('aria-current=');
+    expect(shell).toContain('提测看板');
     expect(shell).toContain('我的项目');
     expect(shell).toContain('我的 Agent');
 

@@ -75,6 +75,7 @@ export function SubmissionInteractionRecord({
     const request = interaction.request;
     return (
       <article
+        id={`interaction-${interaction.id}`}
         className="collab-interaction-record"
         data-state={interaction.state}
       >
@@ -152,6 +153,7 @@ export function SubmissionInteractionRecord({
   );
   return (
     <article
+      id={`interaction-${interaction.id}`}
       className="collab-interaction-record"
       data-state={interaction.state}
     >

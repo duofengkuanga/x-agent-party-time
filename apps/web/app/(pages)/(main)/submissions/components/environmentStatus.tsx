@@ -9,17 +9,73 @@ import { messageOf } from '@/app/(pages)/(main)/components/actionError';
 import { Popconfirm } from '@/app/(pages)/(main)/components/popconfirm';
 import { EnvironmentConfirmation } from './environmentConfirmation';
 
-export function EnvironmentStatus({
+type EnvironmentActions = {
+  title: string;
+  revision: number;
+  onChanged: (revision: number) => void;
+};
+
+export function EnvironmentNotices({
+  items,
+  ...actions
+}: EnvironmentActions & { items: SubmissionItemView[] }) {
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const notices = items.filter(
+    ({ environmentAccess }) =>
+      !environmentAccess.owned || !environmentAccess.deploymentConfirmed,
+  );
+  if (!notices.length) return null;
+
+  return (
+    <section className="collab-environment-notices" aria-label="环境使用提醒">
+      <div className="environment-chips">
+        <strong>
+          环境提醒 <b>{notices.length}</b>
+        </strong>
+        {notices.map((item) => {
+          const access = item.environmentAccess;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              data-conflict={Boolean(access.conflict)}
+              aria-expanded={expanded === item.id}
+              aria-controls={`environment-detail-${item.id}`}
+              onClick={() => setExpanded(expanded === item.id ? null : item.id)}
+            >
+              <span>
+                {item.engineering.name} / {item.environment.name}
+              </span>
+              <b>
+                {access.owned
+                  ? '等待确认部署'
+                  : access.conflict
+                    ? '被其他提测单占用'
+                    : '待取得环境'}
+              </b>
+            </button>
+          );
+        })}
+      </div>
+      {notices.map((item) => (
+        <div
+          key={item.id}
+          id={`environment-detail-${item.id}`}
+          hidden={expanded !== item.id}
+        >
+          <EnvironmentStatus item={item} {...actions} />
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function EnvironmentStatus({
   item,
   title,
   revision,
   onChanged,
-}: {
-  item: SubmissionItemView;
-  title: string;
-  revision: number;
-  onChanged: (revision: number) => void;
-}) {
+}: EnvironmentActions & { item: SubmissionItemView }) {
   const [confirm, setConfirm] = useState(false);
   const [confirmDeployment, setConfirmDeployment] = useState(false);
   const [pending, setPending] = useState(false);
@@ -51,7 +107,6 @@ export function EnvironmentStatus({
       setConfirmDeployment(false);
     }
   }
-  if (access.owned && access.deploymentConfirmed) return null;
   return (
     <section
       className="collab-environment-status"
@@ -59,9 +114,7 @@ export function EnvironmentStatus({
       aria-busy={pending}
     >
       <div className="collab-environment-status__row">
-        <strong>
-          {item.engineering.name} / {item.environment.name}
-        </strong>
+        <strong>目标分支：{item.targetBranch}</strong>
         <span className="collab-environment-status__state">
           {access.owned ? '等待确认部署' : '已暂停使用环境'}
         </span>

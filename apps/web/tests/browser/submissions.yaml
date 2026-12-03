@@ -34,6 +34,8 @@ cases:
       - eval: 'getComputedStyle(document.querySelector(".collab-shell")).colorScheme === "light"'
       - url: { contains: /projects }
       - count: { sel: '.collab-topbar', eq: 1 }
+      - visible: '.workbench-nav a[aria-current="page"][href="/projects"]'
+      - count: { sel: '.workbench-nav a', eq: 3 }
       - visible: '.collab-shell'
       - text: { sel: h1, contains: 我的项目 }
 
@@ -46,6 +48,8 @@ cases:
       - eval: 'getComputedStyle(document.querySelector(".collab-shell")).colorScheme === "light"'
       - url: { contains: /agents }
       - count: { sel: '.collab-topbar', eq: 1 }
+      - visible: '.workbench-nav a[aria-current="page"][href="/agents"]'
+      - count: { sel: '.workbench-nav a', eq: 3 }
       - visible: '.collab-shell'
       - text: { sel: h1, contains: 我的 Agent }
 
@@ -58,6 +62,8 @@ cases:
       - eval: 'getComputedStyle(document.querySelector(".collab-shell")).colorScheme === "light"'
       - url: { contains: /submissions }
       - count: { sel: '.collab-topbar', eq: 1 }
+      - visible: '.workbench-nav a[aria-current="page"][href="/submissions"]'
+      - count: { sel: '.workbench-nav a', eq: 3 }
       - visible: '.collab-shell'
       - visible: '.collab-board'
 
@@ -1003,10 +1009,12 @@ cases:
       - click: 'button[aria-label^="待取消缺陷，"]'
       - wait: '.collab-bug-drawer--tester'
     assert:
-      - text: { sel: '.collab-bug-drawer__heading h2', equals: 待取消缺陷 }
-      - text: { sel: '.collab-tester-detail__meta', contains: 缺陷- }
+      - text: { sel: '.collab-bug-drawer__heading h2', equals: 缺陷详情 }
+      - text: { sel: '.collab-tester-detail__comparison', contains: 待取消缺陷 }
+      - text: { sel: '.collab-tester-detail__stage', equals: 待修复 }
+      - eval: '!document.querySelector(".collab-tester-detail__meta").textContent.includes("缺陷-")'
       - text:
-          { sel: '.collab-tester-detail__status', contains: 确认后可以开始修复 }
+          { sel: '.collab-tester-detail__meta [aria-live="polite"]', contains: 确认后可以开始修复 }
       - hidden: '.collab-bug-identity'
       - hidden: '.collab-bug-detail-tabs'
       - hidden: '.collab-repair-timeline'
@@ -1024,7 +1032,7 @@ cases:
     assert:
       - text:
           {
-            sel: '.collab-tester-detail__status',
+            sel: '.collab-tester-detail__meta [aria-live="polite"]',
             contains: 等待浏览器测试开发者处理,
           }
       - hidden: '.collab-tester-detail__actions'
@@ -1037,7 +1045,7 @@ cases:
       - click: 'button[aria-label^="修复更新页签滚动回归，"]'
       - wait: '.collab-bug-drawer--tester'
     assert:
-      - text: { sel: '.collab-tester-detail__status', contains: 已验收通过 }
+      - text: { sel: '.collab-tester-detail__meta [aria-live="polite"]', contains: 已验收通过 }
       - text: { sel: '.collab-tester-detail__actions', contains: 重新打开 }
       - hidden: '.collab-tester-detail__feedback'
       - hidden: '.collab-bug-detail-tabs'
@@ -1144,7 +1152,7 @@ cases:
     assert:
       - count:
           {
-            sel: '[role="dialog"]:is(:not([popover]),:popover-open) .collab-bug-detail-attachments li',
+            sel: '.collab-bug-drawer--tester .collab-tester-detail__comparison .collab-tester-attachments li a[href^="/api/submissions/attachments/"]',
             eq: 5,
           }
 
@@ -1208,10 +1216,10 @@ cases:
       - click: 'button[aria-label^="定位数据缺失缺陷，"]'
       - wait: '[role="dialog"]:is(:not([popover]),:popover-open)'
     assert:
-      - text: { sel: '.collab-tester-detail__status', contains: 修复遇到问题 }
+      - text: { sel: '.collab-tester-detail__meta [aria-live="polite"]', contains: 修复遇到问题 }
       - text:
           {
-            sel: '.collab-tester-detail__status',
+            sel: '.collab-tester-detail__meta [aria-live="polite"]',
             contains: 等待浏览器测试开发者处理,
           }
       - hidden: '.collab-repair-timeline'
@@ -1254,7 +1262,8 @@ cases:
       - hidden: '.collab-execution-round details'
       - eval: '[...document.querySelectorAll(".collab-execution-round__fields dt")].every(dt=>parseFloat(getComputedStyle(dt).fontSize)>=14 && Number(getComputedStyle(dt).fontWeight)>=700)'
       - eval: '[...document.querySelectorAll(".collab-execution-round__fields")].every(dl=>[...dl.querySelectorAll(":scope > div > dt")].map(dt=>dt.textContent).join("|")==="执行进展|代码变更|检查结果|交付状态")'
-      - hidden: '.collab-developer-source[open]'
+      - visible: '.collab-bug-drawer--developer [aria-label="缺陷资料"]'
+      - eval: 'document.querySelector(".collab-bug-detail-context").getBoundingClientRect().right <= document.querySelector(".collab-bug-detail-activity").getBoundingClientRect().left+1'
       - hidden: '.collab-bug-detail-tabs'
       - hidden: '.collab-tester-detail'
       - text:
@@ -1319,14 +1328,13 @@ cases:
   - name: switching to an older repair directly reveals its full result and preserves source access
     steps:
       - press: End
-      - click: '.collab-developer-source > summary'
     assert:
       - text: { sel: '[role="tab"][aria-selected="true"]', equals: 第 1 轮修复 }
       - text:
           { sel: '[role="tabpanel"]:not([hidden])', contains: 完整检查尚未通过 }
       - text:
           {
-            sel: '.collab-developer-source[open]',
+            sel: '.collab-bug-detail-context',
             contains: 修复更新页签滚动回归,
           }
       - hidden: '.collab-bug-identity'
@@ -1443,7 +1451,7 @@ cases:
     assert:
       - text:
           {
-            sel: '.collab-tester-detail__status',
+            sel: '.collab-tester-detail__meta [aria-live="polite"]',
             contains: 可以在浏览器测试环境复测,
           }
       - eval: '!document.querySelector(".collab-bug-drawer").textContent.includes("夹具验证")'
@@ -1521,7 +1529,7 @@ cases:
           }
       - count:
           {
-            sel: '[role="dialog"]:is(:not([popover]),:popover-open) .collab-bug-detail-attachments li',
+            sel: '.collab-bug-drawer--tester .collab-tester-detail__comparison .collab-tester-attachments li a[href^="/api/submissions/attachments/"]',
             eq: 5,
           }
       - hidden: '[role="dialog"]:is(:not([popover]),:popover-open) [title="browser-proof-6.txt"]'
@@ -1670,6 +1678,53 @@ cases:
               && cards[1].left > cards[0].right;
           })()
 
+  - name: six-column board keeps stages visible, remembers the layout and adapts to the available width
+    steps:
+      - open: __BASE_URL__/submissions/__SUBMISSION_ID__
+      - wait: '.collab-board-layout'
+      - click: '.collab-board-layout button:last-child'
+      - open: __BASE_URL__/submissions/__SUBMISSION_ID__
+      - wait: '.collab-board-layout button:last-child[aria-pressed="true"]'
+      - eval: >-
+          (() => {
+            const board = document.querySelector('.collab-board');
+            const sections = [...board.children].map(el => el.getBoundingClientRect());
+            sessionStorage.setItem('sixColumnsFit', String(sections.length === 6
+              && sections.every((box, i) => Math.abs(box.top - sections[0].top) < 1 && (!i || box.left >= sections[i - 1].right))
+              && board.scrollWidth <= board.clientWidth + 1
+              && [...board.querySelectorAll('.collab-bug-card')].every(card =>
+                card.querySelector('h3').getBoundingClientRect().bottom <= card.querySelector('footer').getBoundingClientRect().top)));
+            document.querySelector('.collab-board-section').style.width = '620px';
+            return true;
+          })()
+      - eval: >-
+          (() => {
+            const sections = [...document.querySelector('.collab-board').children].map(el => el.getBoundingClientRect());
+            sessionStorage.setItem('sixColumnsReflow', String(sections.every((box, i) => !i || box.top >= sections[i - 1].bottom)
+              && !document.querySelector('.collab-board-layout').getClientRects().length));
+            document.querySelector('.collab-board-section').style.removeProperty('width');
+            return true;
+          })()
+      - click: '.collab-board-layout button:first-child'
+    assert:
+      - eval: 'sessionStorage.getItem("sixColumnsFit") === "true" && sessionStorage.getItem("sixColumnsReflow") === "true"'
+      - visible: '.collab-board-layout button:first-child[aria-pressed="true"]'
+
+  - name: personal filter and engineering filter compose and count visible cards
+    steps:
+      - open: __BASE_URL__/submissions/__SUBMISSION_ID__
+      - wait: '.collab-board-filters'
+      - click: '.collab-board-filters button:last-child'
+      - click: 'button[role=combobox][aria-label="按工程筛选"]'
+      - click: '[role=listbox][aria-label="按工程筛选"] [role=option]:nth-child(2)'
+    assert:
+      - visible: '.collab-board-filters button:last-child[aria-pressed="true"]'
+      - eval: >-
+          (() => { const counts = [...document.querySelectorAll('.collab-column > header b')].map(node => Number(node.textContent));
+          const mine = Number(document.querySelector('.collab-board-filters button:last-child b').textContent);
+          return counts.reduce((sum, count) => sum + count, 0) === mine
+            && document.querySelectorAll('.collab-board .collab-bug-card').length === mine; })()
+
   - name: vertical board scrolls to the final status with keyboard
     steps:
       - open: __BASE_URL__/submissions/__SUBMISSION_ID__
@@ -1713,7 +1768,7 @@ cases:
     steps:
       - open: __BASE_URL__/submissions/__SUBMISSION_ID__
       - wait: '.collab-board-heading'
-      - click: '.collab-board-heading__actions > button:not([title])'
+      - click: 'button[aria-label="登记缺陷"]'
       - wait: '#collab-bug-form'
       - fill: { sel: '#collab-bug-form textarea', text: 通知布局回归 }
       - eval: >-
@@ -1830,14 +1885,15 @@ cases:
       - eval: 'window.verificationCard().dataset.stage === "WAITING_FOR_VERIFICATION"'
       - eval: '[...window.verificationCard().querySelectorAll(".collab-bug-card__verification button")].filter(button=>!button.closest(".popconfirm")).every(button=>!button.disabled)'
 
-  - name: detail verification stays visible at the reduced size
+  - name: detail verification actions stay reachable within the desktop viewport
     steps:
       - click: 'button[aria-label^="待验证通过缺陷，"]'
       - wait: '.collab-tester-detail__actions'
       - eval: >-
           window.detailVerificationFits = () => { const modal=document.querySelector('.collab-bug-drawer--tester'), rect=modal.getBoundingClientRect(),
           buttons=[...modal.querySelectorAll('.collab-tester-detail__actions > div button')].filter(button=>!button.closest('.popconfirm')), [pass,fail]=buttons.map(button=>button.getBoundingClientRect());
-          return rect.width<=901 && rect.height<=Math.min(739,(innerHeight-48)*.9+1) &&
+          return rect.width<=Math.min(1280,innerWidth-48)+1 && rect.height<=Math.min(739,innerHeight-48)+1 &&
+          rect.left>=0 && rect.top>=0 && rect.right<=innerWidth && rect.bottom<=innerHeight &&
           buttons.map(button=>button.textContent.trim()).join('|')==='通过|还有问题' && pass.right<=fail.left && Math.abs(pass.top-fail.top)<1 &&
           buttons.every(button=>{const r=button.getBoundingClientRect(); return r.bottom<=rect.bottom && document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===button;}); };
           window.detailInitialFits=window.detailVerificationFits(); true
@@ -1948,7 +2004,7 @@ cases:
       - hidden: '.collab-tester-detail__actions'
       - hidden: 'form[aria-label="还有问题"]'
       - hidden: '.collab-tester-detail__feedback'
-      - text: { sel: '.collab-tester-detail__status', contains: 已提交修复 }
+      - text: { sel: '.collab-tester-detail__meta [aria-live="polite"]', contains: 已提交修复 }
 
   - name: completed detail can reopen inline while retaining one dialog
     steps:
@@ -2059,7 +2115,6 @@ cases:
       - open: __BASE_URL__/submissions/__SUBMISSION_ID__
       - wait: 'button[aria-label^="待前后端分诊缺陷，"]'
       - click: 'button[aria-label^="待前后端分诊缺陷，"]'
-      - click: '.collab-developer-source > summary'
       - click: '.collab-bug-detail-context__actions button'
       - wait: '#collab-bug-form'
       - click: '.collab-joint-choice input'
@@ -2181,7 +2236,9 @@ cases:
       - click: '.collab-environment-notice button.collab-primary'
       - wait: 'dialog[open]'
       - click: 'dialog[open] button.collab-primary'
-      - wait: 1500
+      - wait: '.environment-chips button'
+      - eval: "document.querySelector('.collab-environment-notices').getBoundingClientRect().height <= 80"
+      - click: '.environment-chips button:first-of-type'
     assert:
       - hidden: '#submission-composer-title'
       - text: { sel: '.collab-environment-notices', contains: 等待确认部署 }
@@ -2191,12 +2248,15 @@ cases:
             sel: '.collab-environment-notices',
             contains: 待浏览器测试开发者确认部署,
           }
-      - eval: "[...document.querySelectorAll('.collab-environment-status')].every((bar) => bar.getBoundingClientRect().height <= 80)"
+      - visible: '.environment-chips button[aria-expanded="true"]'
+      - visible: '.collab-environment-notices div:not([hidden]) > .collab-environment-status'
 
   - name: previous submission exposes paused environment and reacquire entry
     steps:
       - open: __BASE_URL__/submissions/__SUBMISSION_ID__
-      - wait: { load: networkidle }
+      - wait: '.environment-chips button'
+      - eval: "document.querySelector('.collab-environment-notices').getBoundingClientRect().height <= 80"
+      - click: '.environment-chips button:first-of-type'
     assert:
       - text: { sel: '.collab-environment-notices', contains: 已暂停使用环境 }
       - text: { sel: '.collab-environment-notices', contains: 重新取得环境 }
@@ -2206,13 +2266,31 @@ cases:
             sel: '.collab-environment-notices',
             contains: 待浏览器测试执行人或项目所有者交接环境,
           }
-      - eval: "[...document.querySelectorAll('.collab-environment-status')].every((bar) => bar.getBoundingClientRect().height <= 80)"
+      - visible: '.environment-chips button[aria-expanded="true"]'
+      - visible: '.collab-environment-notices div:not([hidden]) > .collab-environment-status'
 
-  - name: add engineering opens a compact dialog with keyboard focus
+  - name: details open alongside the list and restore focus on Escape
     steps:
       - open: __BASE_URL__/submissions/__SUBMISSION_ID__
       - wait: 'button[aria-label="查看浏览器架构验收提测详情"]'
       - click: 'button[aria-label="查看浏览器架构验收提测详情"]'
+      - wait: '.collab-submission-drawer[open]'
+    assert:
+      - visible: '.collab-submission-list'
+      - eval: 'document.querySelector(".collab-submission-drawer").getBoundingClientRect().width > 600'
+      - eval: 'document.activeElement?.getAttribute("aria-label") === "关闭提测单详情"'
+
+  - name: detail drawer closes with Escape and can reopen from the overview
+    steps:
+      - press: Escape
+      - wait: 'button[aria-label="查看浏览器架构验收提测详情"]:focus'
+      - click: '.collab-workspace-overview__actions button[aria-haspopup="dialog"]'
+      - wait: '.collab-submission-drawer[open]'
+    assert:
+      - visible: 'table[aria-label="提测工程配置"]'
+
+  - name: add engineering opens a compact dialog with keyboard focus
+    steps:
       - click: '.collab-add-items-trigger'
       - wait: '.collab-add-items-dialog input[aria-label="目标分支"]'
     assert:
@@ -2467,8 +2545,9 @@ cases:
           (()=>{if(!document.querySelector('.collab-check input').checked)throw new Error('Closed filter was lost after refresh');return true;})()
       - click: '.collab-check input'
       - click: 'button[aria-label="查看最后一张待关闭提测单详情"]'
-      - wait: '.collab-rail__detail-footer button:not(:disabled)'
-      - click: '.collab-rail__detail-footer button'
+      - wait: '.collab-submission-drawer__close .popconfirm__trigger:not(:disabled)'
+      - click: '.collab-submission-drawer__close .popconfirm__trigger'
+      - click: '.collab-submission-drawer__close .popconfirm:popover-open .popconfirm__actions button:last-child'
       - wait: '.collab-empty-stage'
       - wait: '.collab-check input:not(:disabled)'
       - eval: >-

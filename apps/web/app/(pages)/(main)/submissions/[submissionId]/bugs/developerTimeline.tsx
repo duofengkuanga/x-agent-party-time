@@ -12,6 +12,7 @@ import { ExecutionRoundTabs } from './executionRound';
 
 export function DeveloperTimeline({
   entries,
+  interactionId,
   bug,
   snapshot,
   pending,
@@ -19,6 +20,7 @@ export function DeveloperTimeline({
   onOpenBatch,
 }: {
   entries: DeveloperTimelineEntry[];
+  interactionId?: string;
   bug: BugView;
   snapshot: SubmissionWorkspaceSnapshot;
   pending: boolean;
@@ -40,6 +42,13 @@ export function DeveloperTimeline({
     <section aria-label="修复与更新记录">
       <ExecutionRoundTabs
         label="修复与更新轮次"
+        initialRoundId={
+          interactionId
+            ? rounds.find(({ node }) =>
+                node.interactions.some(({ id }) => id === interactionId),
+              )?.id
+            : undefined
+        }
         rounds={rounds.map((entry) => ({
           id: entry.id,
           label:

@@ -69,24 +69,91 @@
 
 .collab-environment-notices {
   flex: 0 1 auto;
-  max-height: 38dvh;
   min-height: 0;
-  overflow-y: auto;
-  margin-bottom: 12px;
+  max-height: 38dvh;
+  overflow: auto;
+  border-block-end: 1px solid var(--line);
+  padding-block: 7px;
+}
+
+.environment-chips,
+.environment-chips > strong,
+.environment-chips > button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.environment-chips {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.environment-chips > strong {
+  font-size: 12px;
+  margin-inline-end: 5px;
+}
+
+.environment-chips > strong b {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.environment-chips > button {
+  max-width: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.environment-chips > button::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--warning);
+}
+
+.environment-chips > button[data-conflict='true']::before {
+  background: var(--danger);
+}
+
+.environment-chips > button::after {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.environment-chips > button[aria-expanded='true'] {
+  background: var(--paper-deep);
+  border-color: var(--strong-line);
+}
+
+.environment-chips > button[aria-expanded='true']::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.environment-chips > button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
 }
 
 .collab-environment-status {
+  margin-top: 7px;
   padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
-  background: var(--paper);
+  border-inline-start: 3px solid var(--warning);
+  background: var(--paper-deep);
   font-size: 12px;
   line-height: 1.5;
   overflow-wrap: anywhere;
-}
-
-.collab-environment-status + .collab-environment-status {
-  border-top: 0;
 }
 
 .collab-environment-status__row {

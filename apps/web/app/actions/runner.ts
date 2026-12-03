@@ -8,7 +8,12 @@ import {
   messageRedirectPath,
   rethrowRedirectError,
 } from '@/server/platform/http/messageRedirect';
-import { runnerService } from '../../server/runtime/runner';
+import { onlineRunnerCount, runnerService } from '../../server/runtime/runner';
+
+export async function loadOnlineAgentCountAction(): Promise<number> {
+  const user = await requireCurrentUser();
+  return onlineRunnerCount(user.id);
+}
 
 export async function revokeRunnerAction(formData: FormData): Promise<never> {
   return changeRunnerState(formData, 'revoke');

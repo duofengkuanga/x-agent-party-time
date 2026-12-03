@@ -8,9 +8,10 @@ setup:
 cases:
   - name: repair approval only grants the current request
     steps:
-      - click: 'button[aria-label^="等待审批缺陷，"]'
+      - click: 'article:has(button[aria-label^="等待审批缺陷，"]) .collab-bug-card__respond'
       - wait: '.collab-interaction-actions'
     assert:
+      - eval: 'document.activeElement === document.querySelector(".collab-interaction-actions button")'
       - count: { sel: '.collab-interaction-actions button', eq: 2 }
       - text: { sel: '.collab-interaction-actions', contains: 仅允许这一次 }
       - text: { sel: '.collab-interaction-actions', contains: 满一分钟 }
@@ -29,11 +30,12 @@ cases:
   - name: asynchronous questions retain options and require an answer
     steps:
       - click: 'button[aria-label="关闭详情抽屉"]'
-      - click: 'button[aria-label^="等待方案回答缺陷，"]'
+      - click: 'article:has(button[aria-label^="等待方案回答缺陷，"]) .collab-bug-card__respond'
       - wait: '.collab-interaction-questions'
     assert:
       - count:
           { sel: '.collab-interaction-questions input[type="radio"]', eq: 3 }
+      - eval: 'document.activeElement === document.querySelector(".collab-interaction-questions input")'
       - text: { sel: '.collab-interaction-questions', contains: 保留现有布局 }
       - text: { sel: '.collab-interaction-questions', contains: 调整布局 }
       - eval: 'document.querySelector(".collab-interaction-questions > button").disabled'

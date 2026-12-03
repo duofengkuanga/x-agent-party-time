@@ -127,13 +127,15 @@ export function ExecutionRound({
 
 export function ExecutionRoundTabs({
   label,
+  initialRoundId,
   rounds,
 }: {
   label: string;
+  initialRoundId?: string;
   rounds: Array<{ id: string; label: string; content: ReactNode }>;
 }) {
   const scope = useId();
-  const [selected, setSelected] = useState(rounds[0]?.id);
+  const [selected, setSelected] = useState(initialRoundId ?? rounds[0]?.id);
   const tabRefs = useRef(new Map<string, HTMLButtonElement>());
   const active = rounds.some((round) => round.id === selected)
     ? selected

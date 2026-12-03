@@ -10,7 +10,9 @@ import {
   item,
   submissionFixture,
 } from '../../../../../server/submissions/submissionFixture';
-import { SubmissionRail } from './submissionRail';
+import { SubmissionDetails } from './submissionDetails';
+import { SubmissionOverview } from './submissionOverview';
+import { changeDetailEdit, changedDetailFields } from './submissionDetailDraft';
 
 const sourcePath = join(import.meta.dir, 'submissionDetails.tsx');
 const setup = submissionFixture(testDatabases());
@@ -47,25 +49,14 @@ test('关闭按钮遵循服务端可用操作，并在提交过程中禁用', as
   ]) {
     snapshot.submission.availableActions = allowed ? ['CLOSE'] : [];
     const html = renderToStaticMarkup(
-      createElement(SubmissionRail, {
-        collapsed: false,
-        detailOpen: true,
-        includeClosed: false,
-        onBackToList: noop,
+      createElement(SubmissionDetails, {
+        feedback: null,
+        onDismiss: noop,
         onCloseSubmission: noop,
-        onCreate: noop,
-        onIncludeClosedChange: noop,
-        onOpenDetails: noop,
-        onRefresh: noop,
         onResolveCleanupInteraction: noop,
         onRetryCleanup: noop,
-        onSelect: noop,
-        onToggleCollapsed: noop,
         updateDetails: noop,
-        selectedId: submission.id,
         snapshot,
-        submissions: snapshot.submissions,
-        syncState: 'connected',
         updating,
       }),
     );
@@ -74,4 +65,63 @@ test('关闭按钮遵循服务端可用操作，并在提交过程中禁用', as
     expect(button![1]!.includes('disabled')).toBe(!allowed || updating);
     if (!allowed) expect(html).toContain('修复与更新结束后可关闭');
   }
+});
+
+test('提测摘要显示真实的工程分支和同步状态，断线时提供手动同步', async () => {
+  const f = await setup();
+  const submission = createSubmission(f, [
+    item(f, 'front', 'developerA', 'frontA', 'release/test'),
+  ]);
+  const { submission: view } = createSubmissionWorkflow(
+    f.database,
+  ).workspace.getWorkspace(f.users.tester.id, submission.id);
+  for (const syncState of ['connected', 'syncing', 'reconnecting'] as const) {
+    const html = renderToStaticMarkup(
+      createElement(SubmissionOverview, {
+        view,
+        syncState,
+        createBugButton: null,
+        onDetails: () => {},
+        onRefresh: () => {},
+      }),
+    );
+    expect(html).toContain(view.submission.title);
+    expect(html).toContain(view.projectName);
+    expect(html).toContain('release/test');
+    expect(html).toContain('详情与工程配置');
+    expect(html.includes('手动同步')).toBe(syncState === 'reconnecting');
+  }
+});
+
+test('提测草稿保留未提交字段，独立刷新可合并，同字段变化或权限收回须先处理', async () => {
+  const f = await setup();
+  const submission = createSubmission(f, [
+    item(f, 'front', 'developerA', 'frontA', 'main'),
+  ]);
+  const { submission: view } = createSubmissionWorkflow(
+    f.database,
+  ).workspace.getWorkspace(f.users.developerA.id, submission.id);
+  const branch = view.items[0]!;
+  const edits = changeDetailEdit({}, branch.id, branch.targetBranch, 'my-branch');
+  view.submission.version++;
+  view.submission.title = '另一位成员更新的标题';
+  expect(changedDetailFields(view, edits)).toMatchObject([
+    { value: 'my-branch', conflict: false },
+  ]);
+  branch.targetBranch = 'their-branch';
+  expect(changedDetailFields(view, edits)).toMatchObject([
+    { current: 'their-branch', value: 'my-branch', conflict: true },
+  ]);
+  branch.targetBranch = 'main';
+  branch.availableActions = [];
+  expect(changedDetailFields(view, edits)).toMatchObject([
+    { editable: false, value: 'my-branch', conflict: true },
+  ]);
+  const accepted = changeDetailEdit(
+    edits,
+    branch.id,
+    branch.targetBranch,
+    branch.targetBranch,
+  );
+  expect(changedDetailFields(view, accepted)).toEqual([]);
 });
